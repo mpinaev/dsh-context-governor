@@ -2,7 +2,7 @@
 
 ## 13.12.2026 · 0.4.6
 
-Compatibility: DSH `0.3.0-rc.1` verified live.
+Compatibility: DSH `0.3.0-rc.1` verified live. Release commit: `5b3b859`.
 
 - The declared range now covers the `0.3` line: `engines.dsh` reads
   `^0.1.7-rc.2 || ^0.2.0-rc.1 || ^0.3.0-rc.1`, and every `@deepseek-ai/dsh-*`
