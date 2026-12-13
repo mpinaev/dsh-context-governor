@@ -550,7 +550,8 @@ window.__ModuleLoader__.load({ id: 'dsh-context-governor', factory: (require) =>
   function smallButtonStyle() {
     return {
       cursor: 'pointer', border: '1px solid var(--dsw-alias-separator, #374151)',
-      background: 'transparent', color: 'inherit', borderRadius: '4px',
+      /* Мелкая кнопка темы: --dsw-radius-sm (8px). */
+      background: 'transparent', color: 'inherit', borderRadius: 'var(--dsw-radius-sm, 8px)',
       fontSize: '11px', lineHeight: '14px', padding: '0 4px',
     }
   }
@@ -650,7 +651,9 @@ window.__ModuleLoader__.load({ id: 'dsh-context-governor', factory: (require) =>
           onClick: function () { setOpen(!open) },
           style: {
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            width: '26px', height: '26px', padding: 0, borderRadius: '8px', cursor: 'pointer',
+            width: '26px', height: '26px', padding: 0, cursor: 'pointer',
+            /* Кнопка-иконка темы: --dsw-radius-sm (8px). */
+            borderRadius: 'var(--dsw-radius-sm, 8px)',
             border: '1px solid ' + color, background: 'transparent',
             color: color, fontSize: '12px', lineHeight: '1',
           },
@@ -711,7 +714,8 @@ window.__ModuleLoader__.load({ id: 'dsh-context-governor', factory: (require) =>
       var panelStyle = {
         position: 'absolute', zIndex: 40, minWidth: '280px',
         background: 'var(--dsw-alias-bg-layer-1, #1f2430)', color: 'var(--dsw-alias-label-primary, #e5e7eb)',
-        border: '1px solid var(--dsw-alias-separator, #374151)', borderRadius: '8px',
+        /* Всплывающая карточка темы: --dsw-radius-lg (16px). */
+        border: '1px solid var(--dsw-alias-separator, #374151)', borderRadius: 'var(--dsw-radius-lg, 16px)',
         padding: '10px 12px', fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,.35)',
       }
       /* В композере и сайдбаре панель открывается вверх: внизу её срезал бы край. */
