@@ -1,5 +1,32 @@
 # Changelog
 
+## 13.12.2026 · 0.4.6
+
+Compatibility: DSH `0.3.0-rc.1` verified live.
+
+- The declared range now covers the `0.3` line: `engines.dsh` reads
+  `^0.1.7-rc.2 || ^0.2.0-rc.1 || ^0.3.0-rc.1`, and every `@deepseek-ai/dsh-*`
+  peer range repeats it, so a registry install into a 0.3 profile no longer
+  trips a peer conflict. The previous range stopped at `<0.3.0`.
+- Verified live on the running `0.3.0-rc.1`: the host logs
+  `источник токенов: проекции harness`, `ready: окно берём из настроек модели`
+  and the catalog line; `/context-governor/api/status` answers with a live
+  session (prompt 52514, cache-hit 95%, step cost $0.000688, balance $48.64)
+  and the client bundle is served as
+  `plugins/??dsh-context-governor/client.js`. The
+  `sessionProjections.stateOf(session, key)` call behind the token source is
+  marked deprecated in 0.3.0 but still returns the projection state, so the
+  chip keeps updating; moving to an awaited registration is future work, not
+  a 0.3 blocker.
+- `scripts/compat-check.sh` was broken by the newer Web auth: every HTTP route,
+  plugin prefixes included, now sits behind the page token, so the status call
+  answered `unauthorized` and the probe failed. The script now waits for the
+  startup line with the token, exchanges it for a cookie and only then asks the
+  API; the probe reports `OK: plugin mounted and answered`.
+- Documentation: all three READMEs list the `0.3.0-rc.1` … `<0.4.0` line as
+  verified live and state 158 assertions (they still said 148 from an earlier
+  release).
+
 ## 20.11.2026 · 0.4.5
 
 Fix commit: `328ceed`.

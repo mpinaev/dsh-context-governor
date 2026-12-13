@@ -93,7 +93,8 @@ the cache buckets, the step cost and the balance provider gate.
 | DSH version | State |
 |---|---|
 | `0.1.7-rc.2` … `<0.2.0` | supported, verified live |
-| `0.2.0-rc.1` … `<0.3.0` | supported, `0.2.2-rc.3` verified live; CI probes the newest published DSH weekly and fails if the version gate disables the plugin |
+| `0.2.0-rc.1` … `<0.3.0` | supported, `0.2.2-rc.3` verified live |
+| `0.3.0-rc.1` … `<0.4.0` | supported, `0.3.0-rc.1` verified live; CI probes the newest published DSH weekly and fails if the version gate disables the plugin |
 
 DSH **disables** the plugin when its declared range does not cover the running
 version. The plugin declares that range in `engines.dsh`, which DSH 0.2.1 and
@@ -106,7 +107,7 @@ are missing, the plugin is probably disabled, and `dsh --dump-config` will say s
 ```sh
 git clone https://github.com/mpinaev/dsh-context-governor.git
 cd dsh-context-governor
-npm test                     # 148 assertions: no network, no model calls
+npm test                     # 158 assertions: no network, no model calls
 ./scripts/compat-check.sh    # boots a spare instance on 3099 and asks its API
 dsh plugin --profile web add "link:$PWD"
 ```

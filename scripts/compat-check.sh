@@ -13,6 +13,7 @@ set -euo pipefail
 PORT="$1"
 if [ -z "$PORT" ]; then PORT=3099; fi
 LOG="$(mktemp /tmp/dsh-compat-XXXXXX.log)"
+JAR="$(mktemp /tmp/dsh-compat-cookies-XXXXXX)"
 GUARD="x-dsh-context-governor: 1"
 
 cleanup() {
@@ -21,7 +22,7 @@ cleanup() {
     sleep 2
     kill -9 "$PID" 2>/dev/null || true
   fi
-  rm -f "$LOG"
+  rm -f "$LOG" "$JAR"
 }
 trap cleanup EXIT
 
@@ -46,7 +47,23 @@ if grep -qiE "incompatible|is incompatible with dsh" "$LOG"; then
   exit 1
 fi
 
-BODY="$(curl -s --max-time 10 -H "$GUARD" "http://127.0.0.1:$PORT/context-governor/api/status?ver=compat&tz=0&lang=en")"
+# DSH web puts every HTTP route, plugin prefixes included, behind the page
+# token: without the cookie the status call answers "unauthorized". The
+# startup log prints the URL with the token, so exchange it for a cookie first.
+# The URL is printed after the plugin ready line, so wait for it separately.
+TOKEN=""
+for _ in $(seq 1 30); do
+  TOKEN="$(sed -n 's/.*[?&]token=\([^& ]*\).*/\1/p' "$LOG" | tail -1)"
+  if [ -n "$TOKEN" ]; then break; fi
+  sleep 1
+done
+if [ -z "$TOKEN" ]; then
+  echo "FAIL: the startup log has no page token"
+  exit 1
+fi
+curl -s --max-time 10 -L -c "$JAR" "http://127.0.0.1:$PORT/?token=$TOKEN" -o /dev/null
+
+BODY="$(curl -s --max-time 10 -b "$JAR" -H "$GUARD" "http://127.0.0.1:$PORT/context-governor/api/status?ver=compat&tz=0&lang=en")"
 echo "status: $BODY"
 
 for KEY in compactThreshold windowTokens route provider balance; do
