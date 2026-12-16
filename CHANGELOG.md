@@ -1,5 +1,16 @@
 # Changelog
 
+## 16.12.2026 · 0.4.8
+
+Compatibility: DSH `0.3.0-rc.3` verified live.
+
+- The plugin stays enabled on the running `0.3.0-rc.3`: the host logs the token
+  source and the model window, and `/context-governor/api/status` answers with a
+  live session. The declared range already covers the `0.3` line, so `engines.dsh`
+  and the peers are unchanged; the smoke suite passes 158 assertions.
+- All three READMEs name `0.3.0-rc.3` as verified live. Documentation brought to
+  the docs-guard canon: a docs map, module-card headers and `.docs-guard.json`
+  ignores for the development folders.
 ## 13.12.2026 · 0.4.7
 
 Fix commit: `ef312dd`.
