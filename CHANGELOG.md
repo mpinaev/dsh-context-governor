@@ -4,6 +4,8 @@
 
 Compatibility: DSH `0.3.0-rc.3` verified live.
 
+Commit: `c072ef2`.
+
 - The plugin stays enabled on the running `0.3.0-rc.3`: the host logs the token
   source and the model window, and `/context-governor/api/status` answers with a
   live session. The declared range already covers the `0.3` line, so `engines.dsh`
