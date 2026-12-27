@@ -4,6 +4,8 @@
 
 Compatibility: DSH `0.4.0-rc.1` verified live.
 
+Commit: `24292c8`.
+
 - The declared range now covers the `0.4` line: `engines.dsh` reads
   `^0.1.7-rc.2 || ^0.2.0-rc.1 || ^0.3.0-rc.1 || ^0.4.0-rc.1`, and every
   `@deepseek-ai/dsh-*` peer range repeats it, so the plugin loads on
