@@ -1,5 +1,22 @@
 # Changelog
 
+## 27.12.2026 · 0.4.9
+
+Compatibility: DSH `0.4.0-rc.1` verified live.
+
+- The declared range now covers the `0.4` line: `engines.dsh` reads
+  `^0.1.7-rc.2 || ^0.2.0-rc.1 || ^0.3.0-rc.1 || ^0.4.0-rc.1`, and every
+  `@deepseek-ai/dsh-*` peer range repeats it, so the plugin loads on
+  `0.4.0-rc.1` without a version exemption.
+- Checked against the `0.4.0-alpha.1` … `0.4.0-rc.1` upgrade guides: the plugin
+  uses `ctx.sessionQuery.readSurface` and `filterEvents`,
+  `sessionProjections.stateOf` (deprecated but still present),
+  `ctx.schedule.catalog` and `edit`, the `agentDefaultModel` service and the same
+  client slots. Verified live: the host logs the token source and the model
+  window, and `/context-governor/api/status` answers 200 with `ok: true`; the
+  smoke suite passes 158 assertions.
+- All three READMEs add the `0.4.0-rc.1` … `<0.5.0` line as verified live.
+
 ## 16.12.2026 · 0.4.8
 
 Compatibility: DSH `0.3.0-rc.3` verified live.
