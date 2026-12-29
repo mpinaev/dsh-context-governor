@@ -4,7 +4,7 @@
 
 Compatibility: DSH `0.4.0-rc.2` verified live.
 
-Commit: `ID`.
+Commit: `11bf474`.
 
 - Compatibility release: `engines.dsh` already covers the `0.4` line
   (`^0.1.7-rc.2 || ^0.2.0-rc.1 || ^0.3.0-rc.1 || ^0.4.0-rc.1`), so `0.4.0-rc.2`
