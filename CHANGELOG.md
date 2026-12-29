@@ -1,5 +1,18 @@
 # Changelog
 
+## 30.12.2026 · 0.4.10
+
+Compatibility: DSH `0.4.0-rc.2` verified live.
+
+Commit: `ID`.
+
+- Compatibility release: `engines.dsh` already covers the `0.4` line
+  (`^0.1.7-rc.2 || ^0.2.0-rc.1 || ^0.3.0-rc.1 || ^0.4.0-rc.1`), so `0.4.0-rc.2`
+  loads the plugin without a version exemption.
+- Verified live on `0.4.0-rc.2`: the host logs the token source and the model
+  window, and the smoke suite passes.
+- All three READMEs name `0.4.0-rc.2` as verified live.
+
 ## 27.12.2026 · 0.4.9
 
 Compatibility: DSH `0.4.0-rc.1` verified live.
