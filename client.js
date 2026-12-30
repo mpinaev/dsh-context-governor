@@ -498,6 +498,8 @@ window.__ModuleLoader__.load({ id: 'dsh-context-governor', factory: (require) =>
     return String((w && w.code) || '')
   }
 
+  var accountUi = null
+
   /* Идентичность UI для официального баланса harness: язык, смещение таймзоны
      и версия сборки. Версии может не быть — тогда хост идёт по API-ключу. */
   function uiIdentity() {
@@ -506,6 +508,13 @@ window.__ModuleLoader__.load({ id: 'dsh-context-governor', factory: (require) =>
       var boot = window.__DSH_BOOT__
       if (boot && typeof boot === 'object') ver = String(boot.version || boot.clientVersion || boot.buildVersion || '')
     } catch (error) { ver = '' }
+    /* В Desktop версия может быть только в метаданных штатного UI аккаунта. */
+    if (!ver && accountUi) {
+      try {
+        var meta = accountUi.clientMetadata(currentLang)
+        if (meta && typeof meta.version === 'string') ver = meta.version
+      } catch (error) { ver = '' }
+    }
     return { lang: currentLang, tz: String(-new Date().getTimezoneOffset() * 60), ver: ver }
   }
 
@@ -975,9 +984,17 @@ window.__ModuleLoader__.load({ id: 'dsh-context-governor', factory: (require) =>
       )
     })
 
-    /* Кнопка compact живёт в отдельном дочернем плагине: без remote.commands
-       чип и handoff всё равно должны загрузиться, а кнопка просто не появится. */
     if (typeof ctx.inject === 'function') {
+      ctx.inject(['accountUi'], function (scope) {
+        var ui = scope.accountUi
+        if (!ui || typeof ui.clientMetadata !== 'function') return
+        scope.effect(function () {
+          accountUi = ui
+          return function () { if (accountUi === ui) accountUi = null }
+        }, 'context-governor: account metadata')
+      })
+      /* Кнопка compact живёт в отдельном дочернем плагине: без remote.commands
+         чип и handoff всё равно должны загрузиться, а кнопка просто не появится. */
       ctx.inject(['remote', 'remote.commands'], function (scope) {
         try {
           compactCommands = typeof scope.get === 'function' ? scope.get('remote.commands') : undefined

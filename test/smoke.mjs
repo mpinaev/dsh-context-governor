@@ -113,6 +113,7 @@ function clientTree(source, payload, lang, options = {}) {
   }
   const previous = globalThis.window
   globalThis.window = {
+    __DSH_BOOT__: options.boot,
     __ModuleLoader__: { load: ({ factory: captured }) => { factory = captured } },
     localStorage: {
       getItem: (key) => key === 'dsh-context-governor.place' ? (options.place === undefined ? null : options.place) : null,
@@ -120,7 +121,7 @@ function clientTree(source, payload, lang, options = {}) {
     },
   }
   try {
-    new Function(source)() // eslint-disable-line no-new-func
+    new Function('fetch', source)(options.fetch) // eslint-disable-line no-new-func
     const mod = factory((name) => {
       if (name === 'react') return react
       throw new Error('client render: unexpected require ' + name)
@@ -129,13 +130,24 @@ function clientTree(source, payload, lang, options = {}) {
     const slots = { inject: (name, callback) => callback(), register: (spec, component) => { registered.push({ spec, component }); return () => {} } }
     mod.apply({
       slots,
-      inject: (deps, callback) => callback({ slots, remote: { commands: { execute() {} } } }),
+      inject: (deps, callback) => {
+        if (deps.includes('accountUi')) {
+          if (options.accountUi) callback({
+            accountUi: options.accountUi,
+            effect(fn) {
+              const dispose = fn()
+              if (options.unloadAccountUi) dispose()
+            },
+          })
+        } else callback({ slots, remote: { commands: { execute() {} } } })
+      },
     })
     queue = [lang, payload, true]
     const entry = registered.find((item) => item.spec.id === SLOT_IDS[options.slot || 'header'])
-    let node = entry ? entry.component({ sessionId: 'sess', wide: options.wide !== false }) : null
+    let node = entry ? entry.component({ sessionId: options.sessionId || 'sess', wide: options.wide !== false }) : null
     /* Слот отдаёт обёртку вида h(Governor, props); разворачиваем один уровень. */
     if (node && typeof node.type === 'function') node = node.type(node.props)
+    if (options.fetch) findButton(node, '⟳').props.onClick({ stopPropagation() {} })
     /* Клики делаются до восстановления window: setPlace пишет в localStorage. */
     for (let i = 0; i < (options.clicks || 0); i += 1) {
       const button = findButton(node, '⇄')
@@ -328,11 +340,11 @@ async function handoffOf(harness, sessionId, lang) {
   return body ? (JSON.parse(body).text || '') : ''
 }
 
-async function statusOf(harness, sessionId) {
+async function statusOf(harness, sessionId, requestUrl) {
   const handler = harness.registered[0].handler
   const query = 'ver=test&tz=10800&lang=ru' + (sessionId ? '&sessionId=' + sessionId : '')
   let body = ''
-  await handler({ url: '/context-governor/api/status?' + query, headers: { 'x-dsh-context-governor': '1' }, method: 'GET' },
+  await handler({ url: requestUrl || '/context-governor/api/status?' + query, headers: { 'x-dsh-context-governor': '1' }, method: 'GET' },
     { setHeader() {}, end(text) { body = text } })
   for (let i = 0; i < 50 && !body; i += 1) await tick()
   return body ? JSON.parse(body) : null
@@ -463,6 +475,25 @@ async function main() {
   ok('harness account keeps the seasonal tariff', a.season !== null && typeof a.season.peak === 'boolean', JSON.stringify(a.season))
 
   console.log('balance: account wallets and extra currencies')
+  function refreshUrl(boot, accountUi, unloadAccountUi = false) {
+    let requestUrl
+    clientTree(clientSource, statusPayload(), 'en', {
+      boot, accountUi, unloadAccountUi, sessionId: 'sess-account',
+      fetch: async (url) => {
+        requestUrl = url
+        return { ok: false }
+      },
+    })
+    return requestUrl
+  }
+  const versionOf = (url) => new URL(url, 'https://example.invalid').searchParams.get('ver')
+  const accountUi = { clientMetadata: () => ({ version: 'desktop-build' }) }
+  const desktopUrl = refreshUrl({}, accountUi)
+  eq('Desktop refresh uses the account UI build', versionOf(desktopUrl), 'desktop-build')
+  eq('boot version takes precedence', versionOf(refreshUrl({ version: 'web-build' }, accountUi)), 'web-build')
+  eq('no account UI or boot version', versionOf(refreshUrl()), '')
+  eq('unloaded account UI is not reused', versionOf(refreshUrl({}, accountUi, true)), '')
+  eq('missing client build is nonfatal', versionOf(refreshUrl({}, { clientMetadata() { throw new Error('no build') } })), '')
   /* Платформа отдаёт пополнения (value) и подарки (bonusWallets) раздельно:
      баланс — их сумма, иначе выходит «$19.26, подарок $29.53». Юани лежат
      рядом с долларами и не складываются — они уходят в others. */
@@ -486,6 +517,8 @@ async function main() {
     window: 1000000,
     buckets: { uncachedInputTokens: 10, cacheReadTokens: 20, cacheWriteTokens: 0, outputTokens: 5 },
   })
+  h.services.deepseekAccount = hBal.services.deepseekAccount
+  eq('Desktop refresh reaches account balance', (await statusOf(h, 'sess-account', desktopUrl)).balance.source, 'account')
   const account = (await statusOf(hBal, 'sess-balance')).balance
   eq('account balance source', account.source, 'account')
   eq('account balance sums topped-up and granted', account.total, 48.79)
