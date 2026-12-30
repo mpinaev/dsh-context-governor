@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix account balance refresh on DSH Desktop when the boot payload omits
+  the client version. Governor now asks the built-in account UI for it.
+
 ## 30.12.2026 · 0.4.10
 
 Compatibility: DSH `0.4.0-rc.2` verified live.
